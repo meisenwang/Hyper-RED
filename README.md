@@ -1,6 +1,6 @@
-# HperRED
+# Hper-RED
 
-Official anonymous implementation of HperRED for dense event-stream representation
+Official anonymous implementation of Hper-RED for dense event-stream representation
 learning and downstream event-camera perception.
 
 This review repository contains the code needed for:
@@ -77,27 +77,7 @@ python depth_anything_v2/metric_depth/train_dsec_HperRED.py --help
 python depth_anything_v2/metric_depth/train_mvsec_HperRED.py --help
 ```
 
-## 3. Paths
-
-No workstation-specific path is required. Export the following variables:
-
-```bash
-export HPERRED_DATA_ROOT=/path/to/data
-export HPERRED_PRETRAIN_DATA_ROOT="${HPERRED_DATA_ROOT}/pretrain-processed"
-export HPERRED_DOWNSTREAM_DATA_ROOT="${HPERRED_DATA_ROOT}/downstream"
-
-export HPERRED_CHECKPOINT_ROOT=/path/to/checkpoints
-export HPERRED_VFM_ROOT="${HPERRED_CHECKPOINT_ROOT}/vfm"
-export HPERRED_VFM_BEST_ROOT=/path/to/vfm-best
-export HPERRED_OUTPUT_ROOT="${HPERRED_CHECKPOINT_ROOT}/outputs"
-
-# Change this only when public pretrained weights are stored outside the repo.
-export HPERRED_PRETRAINED_ROOT="$(pwd)/pretrained"
-```
-
-Python entrypoints read these values through `HperRED/paths.py`.
-
-## 4. Public pretrained weights
+## 3. Public pretrained weights
 
 Place the following files in `HPERRED_PRETRAINED_ROOT`:
 
@@ -128,8 +108,6 @@ are preferred for exact reproduction. Event-encoder keys must match the selected
 architecture exactly; downstream entrypoints do not partially load or infer an
 epoch from a pretraining directory.
 
-## 5. Released checkpoint layout
-
 Keep the supplied `vfm-best` tree unchanged and point
 `HPERRED_VFM_BEST_ROOT` to its root. The stable aliases used by the code are:
 
@@ -157,9 +135,9 @@ export VITB_EVENT="${HPERRED_VFM_BEST_ROOT}/pretraining/vitb16_hg_simple_criteri
 export VITL_EVENT="${HPERRED_VFM_BEST_ROOT}/pretraining/vitl16_hg_simple_criterion2_lh2p0_noresp_ep15_bs3x4_gpus4auto/checkpoints/vitl16_Event_Encoder_EP13.pth"
 ```
 
-## 6. Data preparation
+## 4. Data preparation
 
-### 6.1 Pretraining pairs
+### 4.1 Pretraining pairs
 
 `DistillDataset` recursively discovers directories containing matching
 `images/` and `events/` folders. Image and event filenames must share the same
@@ -183,7 +161,7 @@ pretrain-processed/
 The main runs sample datasets proportionally to their number of matched pairs.
 `DSEC_v2e_noslomo`, `DSEC_v2e_slomo`, and `ME3D` are excluded by default.
 
-### 6.2 DSEC segmentation
+### 4.2 DSEC segmentation
 
 ```text
 downstream/dsec-seg/
@@ -199,7 +177,7 @@ The main protocol resizes to `640×440` and skips the first three labeled frames
 each sequence during training and evaluation. With the released data this produces
 8,058 training samples and 2,800 test samples.
 
-### 6.3 DDD17 segmentation
+### 4.3 DDD17 segmentation
 
 ```text
 downstream/ddd17-seg/
@@ -220,7 +198,7 @@ Labels are `flat, background, object, vegetation, human, vehicle`; `255` is the
 ignore value. The released split contains 15,950 training samples and 3,890 test
 samples.
 
-### 6.4 DSEC depth
+### 4.4 DSEC depth
 
 The exact main-experiment split is included with the repository:
 
@@ -242,7 +220,7 @@ split files with absolute or relative paths remain supported.
 Each DSEC sequence root must contain `calibration/cam_to_cam.yaml`. The code uses
 `disparity_to_depth.cams_03` and the main disparity scale `1/256`.
 
-### 6.5 MVSEC depth
+### 4.5 MVSEC depth
 
 The exact main-experiment split is included with the repository:
 
@@ -263,7 +241,7 @@ ${HPERRED_DOWNSTREAM_DATA_ROOT}/mvsec-depth/<split>/<sequence>/events/event_repr
 The requested MVSEC size is `346×260`; the DAv2 transform rounds each spatial
 dimension up to a multiple of 16, so model tensors are `352×272`.
 
-### 6.6 N-Caltech101 classification
+### 4.6 N-Caltech101 classification
 
 Prepare N-Caltech101 as a finite directory dataset:
 
@@ -279,31 +257,8 @@ on `test`. The `background_google` directory is excluded, leaving exactly 100
 classes. Class names are sorted alphabetically and the same order is enforced for
 all splits.
 
-### 6.7 RGB frames for qualitative visualization
 
-Training and metric evaluation use only the event and target paths described
-above. The qualitative visualization command additionally requires aligned RGB
-frames for segmentation and depth. Keep them in these locations:
-
-```text
-${HPERRED_PRETRAIN_DATA_ROOT}/DSEC_v2e_slomo/
-├── train/images/<sequence>__frame_<frame>.png
-└── test/images/<sequence>__frame_<frame>.png
-
-${HPERRED_DOWNSTREAM_DATA_ROOT}/ddd17-seg/ddd17_seg/data/
-└── <sequence>/imgs/img_<frame>.png
-
-${HPERRED_PRETRAIN_DATA_ROOT}/MVSEC/images/
-└── <sequence>__frame_<source_frame>.png
-```
-
-The DSEC RGB export is shared by DSEC segmentation and depth. The local MVSEC
-RGB export may be sparse; when the exact source frame is absent, visualization
-selects the nearest available frame from the same sequence and records
-`rgb_status: "nearest"` in `manifest.json`. N-Caltech101 has no paired RGB
-modality because its input image is the event representation itself.
-
-## 7. Event encoder pretraining
+## 5. Event encoder pretraining
 
 The main pretraining setting uses four GPUs, 100,000 sampled pairs per epoch,
 `hypergraph_simple`, hypergraph weight 2, and response weight 0:
@@ -346,12 +301,9 @@ Outputs:
 
 Resume with `--resume <output-dir>/checkpoints/latest.pth`.
 
-## 8. Semantic segmentation
+## 6. Semantic segmentation
 
-The segmentation `--batch-size` is a global batch size and must be divisible by
-`--nproc_per_node`.
-
-### 8.1 DSEC full fine-tuning
+### 6.1 DSEC full fine-tuning
 
 The following reproduces the main ViT-B optimization schedule:
 
@@ -379,29 +331,7 @@ torchrun --standalone --nproc_per_node=1 \
   --eval-protocol both
 ```
 
-Use `--arch vits16 --event-weight "${VITS_EVENT}"` or
-`--arch vitl16 --event-weight "${VITL_EVENT}"` for the other backbones.
-For the released ViT-L schedule, additionally use `--epoch-num 180`,
-`--encoder-lr 5e-6`, `--decoder-lr 2e-5`, `--scheduler-gamma 0.98`, and
-`--scheduler-epoch 12`. Its global batch size remains 12 (the released run used
-two GPUs, so invoke `torchrun --nproc_per_node=2`).
-
-Evaluate a released DSEC checkpoint without training:
-
-```bash
-python HperRED/downstream/eval_dsec_eomt_protocol.py \
-  --checkpoint "${HPERRED_VFM_BEST_ROOT}/seg/dsec/best_vitl/checkpoints/best.pth" \
-  --arch vitl16 \
-  --num-blocks 4 \
-  --event-root "${HPERRED_DOWNSTREAM_DATA_ROOT}/dsec-seg/event_repr_center50" \
-  --label-root "${HPERRED_DOWNSTREAM_DATA_ROOT}/dsec-seg/labels" \
-  --width 640 \
-  --height 440 \
-  --skip-first-per-sequence 3 \
-  --device cuda:0
-```
-
-### 8.2 DDD17 full fine-tuning
+### 6.2 DDD17 full fine-tuning
 
 ```bash
 torchrun --standalone --nproc_per_node=2 \
@@ -427,19 +357,9 @@ torchrun --standalone --nproc_per_node=2 \
   --no-epoch-models
 ```
 
-DDD17 evaluates the complete test split after every epoch and records both ESS-style
-and EoMT-style mIoU in `train.log`. For ViT-S, use `vits16`, `VITS_EVENT`,
-the small EoMT weight, and one GPU. The released ViT-L schedule uses
-`--arch vitl16 --event-weight "${VITL_EVENT}"`,
-`--eomt-weight "${HPERRED_PRETRAINED_ROOT}/coco_panoptic_eomt_large_640.bin"`,
-`--epoch-num 80 --batch-size 12 --grad-accum-steps 3`, and
-`--early-stop-patience 20` with four GPUs (effective batch size 36). Use
-`--seed 0` in the public protocol; the historical released ViT-L checkpoint
-records seed 45 in its metadata.
+## 7. Metric depth
 
-## 9. Metric depth
-
-### 9.1 DSEC depth
+### 7.1 DSEC depth
 
 ```bash
 python depth_anything_v2/metric_depth/train_dsec_HperRED.py \
@@ -465,16 +385,7 @@ python depth_anything_v2/metric_depth/train_dsec_HperRED.py \
   --auto-resume
 ```
 
-For a seed-0 reproduction of the released ViT-L configuration, use
-`--arch vitl16 --event-weight "${VITL_EVENT}" --no-head-weight`,
-`--epochs 60 --batch-size 4 --amp --amp-dtype fp16`,
-`--encoder-lr 1.6e-6 --decoder-lr 1e-5 --weight-decay 8e-4`,
-`--scheduler-gamma 0.985 --scheduler-epoch 1`, `--rmse-loss-weight 0.1`,
-`--l1-loss-weight 0.05 --early-stop-patience 20`, and `--seed 0`.
-The supplied historical ViT-L checkpoint records seed 45; strict loading and
-inference are independent of that metadata value.
-
-### 9.2 MVSEC depth
+### 7.2 MVSEC depth
 
 ```bash
 python depth_anything_v2/metric_depth/train_mvsec_HperRED.py \
@@ -500,22 +411,7 @@ python depth_anything_v2/metric_depth/train_mvsec_HperRED.py \
   --auto-resume
 ```
 
-Both depth entrypoints evaluate the complete test split during training and save
-`best.pth`, `best_model_only.pth`, `latest.pth`, and `train.log`.
-For the released MVSEC ViT-L configuration, use
-`--arch vitl16 --event-weight "${VITL_EVENT}"`, the ViT-L metric head,
-`--epochs 60 --batch-size 32 --encoder-lr 1e-6 --decoder-lr 2e-6`,
-`--weight-decay 5e-4 --scheduler-gamma 0.9 --scheduler-epoch 1`,
-`--rmse-loss-weight 0.2 --l1-loss-weight 0.05 --early-stop-patience 4`,
-and `--seed 0`.
-
-## 10. N-Caltech101 classification
-
-Classification is intentionally limited to the released N-Caltech101 full
-fine-tuning protocol. It uses the normalized CLS token followed by a two-layer
-MLP head, no training augmentation, and the complete `train + val` split.
-
-### 10.1 Training
+## 8. N-Caltech101 classification
 
 The following command reproduces the main ViT-B run:
 
@@ -545,93 +441,7 @@ python HperRED/downstream/transfer_ncaltech101_cls.py \
   --seed 0
 ```
 
-For ViT-S, use `--arch vits16 --event-weight "${VITS_EVENT}"`,
-`--encoder-lr 1.5e-5`, and `--head-lr 2e-4`. For ViT-L, use
-`--arch vitl16 --event-weight "${VITL_EVENT}"`; the ViT-B learning rates above
-remain unchanged.
-
-The trainer writes `config.json`, `train.log`, `checkpoints/latest.pth`, and
-`checkpoints/best.pth`. `--auto-resume` restores model, optimizer, scaler,
-training step, and best accuracy from `latest.pth`.
-
-### 10.2 Released checkpoint evaluation
-
-Evaluate the released N-Caltech101 ViT-B checkpoint with strict model loading:
-
-```bash
-python HperRED/downstream/transfer_ncaltech101_cls.py \
-  --eval-only \
-  --eval-checkpoint "${HPERRED_VFM_BEST_ROOT}/cls/n-caltech101/best_vitb/checkpoints/best.pth" \
-  --experiment-id eval_ncaltech101_vitb \
-  --output-root "${HPERRED_OUTPUT_ROOT}/cls/eval" \
-  --data-root "${HPERRED_DOWNSTREAM_DATA_ROOT}/n-caltech101-cls" \
-  --eval-split test \
-  --exclude-classes background_google \
-  --mean 0.07345665057179958 0.044384568266469575 0.07111679748300691 \
-  --std 0.1123363415472064 0.0871208312838255 0.1125534886378027 \
-  --arch vitb16 \
-  --event-weight "${VITB_EVENT}" \
-  --batch-size 40 \
-  --amp-dtype bf16 \
-  --seed 0
-```
-
-The architecture and MLP dimensions are read from the released checkpoint, while
-`--event-weight` deliberately comes from the portable path supplied on the command
-line. This avoids reusing workstation-specific paths stored in historical checkpoint
-metadata.
-
-## 11. Qualitative visualization
-
-The visualization entrypoint uses the stable `best_vitl` aliases under
-`HPERRED_VFM_BEST_ROOT`. Segmentation and depth save `gt`, `event`, `rgb`, and
-`pred` separately. Classification saves the event image plus `gt` and `pred`
-label cards; it does not fabricate a paired RGB frame. Event backgrounds are
-converted from black to white. Depth uses a sparse, no-hole-filling Turbo
-colormap; invalid pixels remain white. Missing required RGB frames and invalid
-colormap names are treated as errors instead of producing a placeholder or
-silently changing the colormap. For the sparse local MVSEC RGB export, the
-nearest available frame is allowed and recorded as `nearest` in the
-visualization manifest.
-
-```bash
-python HperRED/visualization/visualize_vfm_best.py \
-  --device cuda:0 \
-  --tasks segmentation depth classification \
-  --datasets dsec_seg ddd17_seg dsec_depth mvsec_depth ncaltech101_cls \
-  --top-k 5 \
-  --output-root "${HPERRED_VFM_BEST_ROOT}/visualizations"
-```
-
-Use `--max-samples N` for a quick pipeline check before scanning the complete
-datasets.
-
-## 12. Reproducibility notes
-
-- All main protocols use the complete training split. There is no few-shot branch.
-- `train_repeat_factor` only repeats the complete selected training dataset.
-- DSEC/DDD17 segmentation batch size is global across distributed ranks.
-- Every training/evaluation command uses base seed `0`. Distributed jobs derive
-  each process seed as `base_seed + global_rank`; all samplers share base seed `0`,
-  and DataLoader workers derive deterministic seeds from their process generator.
-- Historical released checkpoints retain the random seed used by their original
-  run in checkpoint metadata. The public training entrypoints now default to seed
-  `0`; this does not alter strict inference loading of those released weights.
-- Depth and N-Caltech101 scripts record the complete parsed configuration in
-  `train.log` and in each full checkpoint.
-- Use `--resume` or `--auto-resume` only with the complete `latest.pth` or
-  `last.pth` emitted by the corresponding trainer. Model, optimizer, scheduler,
-  progress, and best-metric fields are required; missing state is not inferred
-  from sibling files. Model-only checkpoints are for strict inference or
-  initialization loading.
-- Set a unique torchrun port for concurrent distributed jobs.
-- Released segmentation, depth, and N-Caltech101 checkpoints are loaded with
-  `strict=True`; architecture names and tensor keys must match.
-- The released ViT-S/ViT-B depth checkpoints store a bare DAv2 state, while
-  ViT-L stores the calibration wrapper state. Both documented layouts are
-  accepted, but every base-model key and tensor shape must match exactly.
-
-## 13. Acknowledgments
+## 9. Acknowledgments
 
 This implementation includes minimal runtime subsets adapted from
 [DINOv3](https://github.com/facebookresearch/dinov3),
