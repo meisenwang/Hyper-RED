@@ -231,22 +231,79 @@ Hyper-RED is a scalable image-to-event pre-training framework that bridges the i
 
 ## 🚀 Quick Start
 
+Run all commands from the repository root. The examples use ViT-S/16. Set `--arch` to `vits16`, `vitb16`, or `vitl16` to select the backbone.
+
 ### 1. Environment Setup
 
+Create a Python 3.10 environment and install PyTorch with CUDA 12.6.
 
+```bash
+conda create -n hyper-red python=3.10 -y
+conda activate hyper-red
+python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -r requirements.txt
+```
 
 ### 2. Data Preparation
 
-
 ### 3. Pretraining
+
+Place the matching DINOv3 LVD-1689M checkpoint in `pretrained/`, then launch pretraining on four GPUs. [DINOv3 checkpoints](https://github.com/facebookresearch/dinov3#pretrained-models)
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 python HperRED/pretrain/pretrain_ddp.py --arch vits16
+```
+
+The default run trains for 15 epochs with a batch size of 3 per GPU. Use `--data-root` to override `data/pretrain-processed/`. Event encoder checkpoints are saved to `outputs/pretraining/<run>/checkpoints/`.
 
 ### 4. Downstream Tasks
 
+Place the Hyper-RED checkpoint bundle in `checkpoints/vfm-best/`, or pass `--event-weight` to use your own pretrained encoder. The default transfer checkpoints are from epochs 10, 12, and 13 for ViT-S, ViT-B, and ViT-L, respectively.
+
 ##### (1) Object Classification
+
+Fine-tune on N-Caltech101 or evaluate a trained classifier.
+
+```bash
+# Fine-tuning
+python HperRED/downstream/transfer_ncaltech101_cls.py --arch vits16
+
+# Evaluation
+python HperRED/downstream/transfer_ncaltech101_cls.py --arch vits16 --eval-only
+```
+
+Use `--eval-checkpoint` to evaluate a specific classifier. The script reports Top-1 and Top-5 accuracy.
 
 ##### (2) Semantic Segmentation
 
+Fine-tune on DSEC-Semantic or DDD17. For DDD17 with ViT-S, save the COCO panoptic EoMT-S weights as `pretrained/coco_panoptic_eomt_small_640_2x.bin`. [EoMT checkpoints](https://github.com/tue-mps/eomt/blob/master/model_zoo/dinov2.md)
+
+```bash
+# DSEC-Semantic
+python HperRED/downstream/transfer_dsec_eomt.py --arch vits16 --protocol full
+
+# DDD17
+python HperRED/downstream/transfer_ddd17_eomt.py --arch vits16 --protocol full
+
+# DSEC-Semantic evaluation
+python HperRED/downstream/eval_dsec_eomt_protocol.py --arch vits16
+```
+
+Both training scripts report mIoU. Use `--checkpoint` to select a model for DSEC-Semantic evaluation.
+
 ##### (3) Depth Estimation
+
+Fine-tune on DSEC-Depth or MVSEC. For ViT-S, place `depth_anything_v2_metric_vkitti_vits.pth` in `pretrained/`. [Depth Anything V2 metric checkpoints](https://github.com/DepthAnything/Depth-Anything-V2/blob/main/metric_depth/README.md#pre-trained-models)
+
+```bash
+# DSEC-Depth
+python depth_anything_v2/metric_depth/train_dsec_HperRED.py --arch vits16 --protocol full
+
+# MVSEC
+python depth_anything_v2/metric_depth/train_mvsec_HperRED.py --arch vits16 --protocol full
+```
+
+DSEC-Depth uses rectified events from `data/downstream/dsec-depth-rectified/`. Both scripts report RMSE during training and save the best checkpoint to `outputs/depth/<dataset>/<experiment>/best.pth`.
 
 ## 👍 Acknowledgments
 Thanks to [ScaleEvent](https://github.com/zhiwen-xdu/ScaleEvent/tree/main), [Ev-Waymo](https://github.com/mickeykang16/Ev3DOD?tab=readme-ov-file) VID2E dataset, [VID2E](https://github.com/uzh-rpg/rpg_vid2e), [DINOv3](https://github.com/facebookresearch/dinov3), [EOMT](https://github.com/tue-mps/eomt), [Depth-Anything-V2](https://github.com/DepthAnything/Depth-Anything-V2), [SEA-RAFT](https://github.com/princeton-vl/SEA-RAFT) projects.
