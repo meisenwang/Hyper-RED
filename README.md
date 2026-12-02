@@ -251,7 +251,7 @@ python -m pip install -r requirements.txt
 
 ### 2. Data Preparation
 
-#### Pretraining
+#### (1) Pretraining
 
 Pass the dataset ID and its raw directory to the [pretraining converter](tools/preprocess/pretrain/__main__.py) using `--source`. The dataset IDs below select the corresponding scripts.
 
@@ -290,7 +290,7 @@ python -m tools.preprocess.pretrain GoPro_v2e_noslomo --source /path/to/GoPro \
     --v2e-dir /path/to/v2e --v2e-python /path/to/v2e-env/bin/python
 ```
 
-#### Downstream tasks
+#### (2) Downstream tasks
 
 The paths below are relative to `data/downstream/`. Set `HPERRED_DOWNSTREAM_DATA_ROOT` to use another directory.
 
