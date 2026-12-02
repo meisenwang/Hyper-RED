@@ -1,0 +1,4 @@
+aedat==2.2.0
+h5py==3.11.0
+hdf5plugin==6.0.0
+rosbags==0.11.3
