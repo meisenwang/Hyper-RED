@@ -15,7 +15,7 @@
     <sup>3</sup>Inner Mongolia Agricultural University&nbsp;&nbsp;&nbsp;
 </div>
 
-## 🌍 Overview
+## 🔍 Overview
 Hyper-RED is a scalable image-to-event pre-training framework that bridges the image–event modality gap via semantic hypergraph distillation from frozen DINOv3 teachers. By aligning high-order intra- and cross-modal token relations rather than rigid one-to-one correspondences, Hyper-RED scales from ViT-S to ViT-L, and achieves state-of-the-art overall performance across object recognition, semantic segmentation, and monocular depth estimation.
 
 <p align="center">
@@ -220,3 +220,14 @@ Hyper-RED is a scalable image-to-event pre-training framework that bridges the i
 </div>
 <p align="center"><sub>All metrics are reported in percentage (%).</sub></p>
 </details>
+
+## 🚀 Quick Start
+
+### 1. Environment Setup
+
+
+
+### 2. Data Preparation
+
+
+### 3. Pretraining
