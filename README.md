@@ -1,18 +1,21 @@
 <div align="center">
-  <h2 align="center"><strong>Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation </strong></h3>
-    <p align="center">
+  <h2 align="center"><strong>Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation</strong></h2>
+  <p align="center">
     <a>Meisen Wang</a><sup>1</sup>&nbsp;&nbsp;
     <a>Zhiqiang Tian</a><sup>1</sup>&nbsp;&nbsp;
     <a>Wei Bao</a><sup>2</sup>&nbsp;&nbsp;
     <!-- <a>MaYuanxiao</a><sup>3</sup>&nbsp;&nbsp; -->
     <a>Chengjie Wang</a><sup>3</sup>&nbsp;&nbsp;
     <a>Shaoyi Du</a><sup>1</sup>&nbsp;&nbsp;
-    <a>Siqi Li</a><sup>2</sup>&nbsp;&nbsp;
+    <a>Siqi Li</a><sup>2</sup>
     <br>
-    <sup>1</sup>Xi'an Jiaotong University&nbsp;&nbsp;&nbsp;
-    <sup>2</sup>Tsinghua University&nbsp;&nbsp;&nbsp;
-    <!-- <sup>3</sup>China Mobile System Integration&nbsp;&nbsp;&nbsp; -->
-    <sup>3</sup>Inner Mongolia Agricultural University&nbsp;&nbsp;&nbsp;
+    <sub><em>
+      <sup>1</sup>Xi'an Jiaotong University&nbsp;&nbsp;&nbsp;
+      <sup>2</sup>Tsinghua University&nbsp;&nbsp;&nbsp;
+      <!-- <sup>3</sup>China Mobile System Integration&nbsp;&nbsp;&nbsp; -->
+      <sup>3</sup>Inner Mongolia Agricultural University
+    </em></sub>
+  </p>
 </div>
 
 <p align="center">
