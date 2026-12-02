@@ -1,5 +1,5 @@
 <div align="center">
-  <h3 align="center"><strong>Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation </strong></h3>
+  <h2 align="center"><strong>Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation </strong></h3>
     <p align="center">
     <a>Meisen Wang</a><sup>1</sup>&nbsp;&nbsp;
     <a>Zhiqiang Tian</a><sup>1</sup>&nbsp;&nbsp;
@@ -15,6 +15,13 @@
     <sup>3</sup>Inner Mongolia Agricultural University&nbsp;&nbsp;&nbsp;
 </div>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/AAAI%202027-Paper-grey" alt="AAAI 2027 Paper (coming soon)" title="AAAI paper link coming soon">
+  <a href="https://arxiv.org/pdf/2609.16811"><img src="https://img.shields.io/badge/Preprint-PDF-blue" alt="Preprint PDF"></a>
+  <img src="https://img.shields.io/badge/Weights-Google%20Drive-yellow" alt="Model Weights">
+  <a href="mailto:3125158005@stu.xjtu.edu.cn"><img src="https://img.shields.io/badge/Contact-Email-green" alt="Contact Email"></a>
+</p>
+
 ## 🔍 Overview
 Hyper-RED is a scalable image-to-event pre-training framework that bridges the image–event modality gap via semantic hypergraph distillation from frozen DINOv3 teachers. By aligning high-order intra- and cross-modal token relations rather than rigid one-to-one correspondences, Hyper-RED scales from ViT-S to ViT-L, and achieves state-of-the-art overall performance across object recognition, semantic segmentation, and monocular depth estimation.
 
@@ -25,8 +32,6 @@ Hyper-RED is a scalable image-to-event pre-training framework that bridges the i
 ## 📊 Main Results
 
 ### Overview across Three Tasks & Five Benchmarks
-
-> Best results among all compared methods are shown in **bold**, and second-best in <u>underline</u>. Click the expandable sections below for full comparisons with prior methods.
 
 <div align="center">
 
@@ -231,3 +236,28 @@ Hyper-RED is a scalable image-to-event pre-training framework that bridges the i
 
 
 ### 3. Pretraining
+
+### 4. Downstream Tasks
+
+##### (1) Object Classification
+
+##### (2) Semantic Segmentation
+
+##### (3) Depth Estimation
+
+## 👍 Acknowledgments
+Thanks to [ScaleEvent](https://github.com/zhiwen-xdu/ScaleEvent/tree/main), [Ev-Waymo](https://github.com/mickeykang16/Ev3DOD?tab=readme-ov-file) VID2E dataset, [VID2E](https://github.com/uzh-rpg/rpg_vid2e), [DINOv3](https://github.com/facebookresearch/dinov3), [EOMT](https://github.com/tue-mps/eomt), [Depth-Anything-V2](https://github.com/DepthAnything/Depth-Anything-V2), [SEA-RAFT](https://github.com/princeton-vl/SEA-RAFT) projects.
+
+
+## 🏷️ Citation
+
+If this project is useful for your research, please cite:
+
+```bibtex
+@article{wang2026hyper,
+  title={Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation},
+  author={Wang, Meisen and Tian, Zhiqiang and Bao, Wei and Wang, Chengjie and Du, Shaoyi and Li, Siqi},
+  journal={arXiv preprint arXiv:2609.16811},
+  year={2026}
+}
+```
