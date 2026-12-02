@@ -19,7 +19,7 @@
 </div>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/AAAI%202027-Paper-grey" alt="AAAI 2027 Paper (coming soon)" title="AAAI paper link coming soon">
+  <img src="https://img.shields.io/badge/AAAI%202027-Paper-blueviolet" alt="AAAI 2027 Paper (coming soon)" title="AAAI paper link coming soon">
   <a href="https://arxiv.org/pdf/2609.16811"><img src="https://img.shields.io/badge/Preprint-PDF-blue" alt="Preprint PDF"></a>
   <img src="https://img.shields.io/badge/Weights-Google%20Drive-yellow" alt="Model Weights">
   <a href="mailto:3125158005@stu.xjtu.edu.cn"><img src="https://img.shields.io/badge/Contact-Email-green" alt="Contact Email"></a>
