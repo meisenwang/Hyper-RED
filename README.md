@@ -251,6 +251,68 @@ python -m pip install -r requirements.txt
 
 ### 2. Data Preparation
 
+#### Pretraining
+
+Pass the dataset ID and its raw directory to the [pretraining converter](tools/preprocess/pretrain/__main__.py) using `--source`. The dataset IDs below select the corresponding scripts.
+
+- [COESOT](https://pan.baidu.com/s/12XDlKABlz3lDkJJEDvsu9A) ([pretrain/aedat_frames.py](tools/preprocess/pretrain/aedat_frames.py))  
+  **Expected structure** `{training_subset,testing_subset}/<seq>/` containing `<seq>.aedat4` and `<seq>_aps/`. The download code is `AHUT`.
+- [DAVIS17_existing_events](https://drive.google.com/file/d/1ydDTgAbiP18IU7jVU1JvFeJjJfQux4Df/view) ([pretrain/frame_files.py](tools/preprocess/pretrain/frame_files.py))  
+  **Expected structure** `<seq>/event_ori/*.npy` and `<seq>/rgb_image/*.bmp` with matching filenames before the extension.
+- [DDD17](https://pkuml.org/resources/pku-ddd17-car.html) ([pretrain/frame_files.py](tools/preprocess/pretrain/frame_files.py))  
+  **Expected structure** PKU-DDD17-CAR recording lists `rec*.txt`, images in `aps_images/<recording>/` and events in `dvs_events/<recording>/`.
+- [DSEC](https://dsec.ifi.uzh.ch/dsec-datasets/download/) ([pretrain/dsec.py](tools/preprocess/pretrain/dsec.py))  
+  **Expected structure** Pass `train/` as the source. Each sequence contains `events/left/events.h5`, `images/timestamps.txt` and [remapped RGB frames](https://dsec.ifi.uzh.ch/dsec-detection/) in `images/left/distorted/`.
+- [FEVD](https://sites.google.com/view/fevd-cvpr2024) ([pretrain/fevd.py](tools/preprocess/pretrain/fevd.py))  
+  **Expected structure** `<scene>/warped_events/*.npz` and `<scene>/gt_down_corrected/*.png`.
+- [HighREV](https://codalab.lisn.upsaclay.fr/my/datasets/download/9f275580-9b38-4984-b995-1e59e96b6111) ([pretrain/frame_files.py](tools/preprocess/pretrain/frame_files.py))  
+  **Expected structure** `{train,val}/sharp/*.png` and 11 matching NPZ segments per frame in `{train,val}/event/`.
+- [MVSEC](https://daniilidis-group.github.io/mvsec/download/) ([pretrain/mvsec.py](tools/preprocess/pretrain/mvsec.py))  
+  **Expected structure** `<scene>/<seq>_data.hdf5` containing left DAVIS events and frames.
+- [SEE-600K](https://huggingface.co/datasets/yunfanlu/SEE-600K/tree/main/RoboticArm) ([pretrain/see600k.py](tools/preprocess/pretrain/see600k.py))  
+  **Expected structure** Under `RoboticArm/`, each `<scene>/<recording>/frame_event/` contains timestamped PNG frames and NPY events.
+- [VisEvent](https://www.dropbox.com/scl/fo/r406wsgll56fy0hhhwu62/AFo3cjXjSI4Dzjn5nlnXNW0?rlkey=ecgyd26j1ycfl1jbm4pwc3vbn&st=rzf95buf&dl=0) ([pretrain/aedat_frames.py](tools/preprocess/pretrain/aedat_frames.py))  
+  **Expected structure** `{train_subset,test_subset}/<seq>/` containing an AEDAT4 recording and `vis_imgs/`.
+- [Cityscapes_v2e_noslomo](https://www.cityscapes-dataset.com/downloads/) ([synthetic.py](tools/preprocess/synthetic.py))  
+  **Expected structure** `leftImg8bit_sequence/<split>/<city>/` and `timestamp_sequence/<split>/<city>/` with matching frame and timestamp files.
+- [DECD_v2e_noslomo](https://rpg.ifi.uzh.ch/event_driving_datasets.html) ([synthetic.py](tools/preprocess/synthetic.py))  
+  **Expected structure** Place the reference MP4 videos directly in the source directory.
+- [DSEC_v2e_noslomo and DSEC_v2e_slomo](https://dsec.ifi.uzh.ch/dsec-detection/) ([synthetic.py](tools/preprocess/synthetic.py))  
+  **Expected structure** Place the remapped RGB frames in `{train,test}/<seq>_<frame>.png`.
+- [GoPro_v2e_noslomo](https://huggingface.co/datasets/snah/GOPRO_Large/resolve/main/GOPRO_Large_all.zip) ([synthetic.py](tools/preprocess/synthetic.py))  
+  **Expected structure** `<split>/<seq>/` containing the 240 fps sharp frames from `GOPRO_Large_all`.
+- [KITTI_image02_v2e_noslomo](https://www.cvlibs.net/datasets/kitti/raw_data.php) ([synthetic.py](tools/preprocess/synthetic.py))  
+  **Expected structure** `<date>/<drive>_sync/image_02/` containing `data/*.png` and `timestamps.txt`.
+
+```bash
+python -m tools.preprocess.pretrain DSEC --source /path/to/DSEC/train
+python -m tools.preprocess.pretrain GoPro_v2e_noslomo --source /path/to/GoPro \
+    --v2e-dir /path/to/v2e --v2e-python /path/to/v2e-env/bin/python
+```
+
+#### Downstream tasks
+
+The paths below are relative to `data/downstream/`. Set `HPERRED_DOWNSTREAM_DATA_ROOT` to use another directory.
+
+- [Paired N-Caltech101](https://download.ifi.uzh.ch/rpg/web/data/VID2E/Paired_N-Caltech101.zip) ([classification/ncaltech101.py](tools/preprocess/classification/ncaltech101.py))  
+  **Expected structure** Under `n-caltech101/Paired_N-Caltech101/`, keep `N-Caltech101/<class>/cam0_events_*.npy` and the `train.txt`, `val.txt` and `test.txt` lists in `split_train_0.5_val_0.25_test_0.25_new/`.
+- [DDD17-Seg](https://download.ifi.uzh.ch/rpg/ESS/ddd17_seg.tar.gz) ([segmentation/ddd17.py](tools/preprocess/segmentation/ddd17.py))  
+  **Expected structure** Each `ddd17-seg/ddd17_seg/data/<scene>/` contains `events.dat.t`, `events.dat.xyp`, `index/index_50ms.npy` and `segmentation_masks/*.png`.
+- [DSEC-Semantic](https://dsec.ifi.uzh.ch/dsec-semantic/) ([segmentation/dsec.py](tools/preprocess/segmentation/dsec.py))  
+  **Expected structure** Under `dsec-seg/`, place events in `<split>/<seq>/events/left/events.h5` and the `11classes/` masks and `<seq>_semantic_timestamps.txt` in `labels/<split>/<seq>/`.
+- [DSEC-Depth](https://dsec.ifi.uzh.ch/dsec-datasets/download/) ([depth/dsec.py](tools/preprocess/depth/dsec.py))  
+  **Expected structure** Place `events.h5` and `rectify_map.h5` in `dsec-seg/train/<seq>/events/left/`. Under `dsec-depth/<seq>/`, keep `disparity/event/*.png`, `disparity/timestamps.txt` and `calibration/cam_to_cam.yaml`.
+- [MVSEC-Depth](https://daniilidis-group.github.io/mvsec/download/) ([depth/mvsec.py](tools/preprocess/depth/mvsec.py))  
+  **Expected structure** Place `<seq>_data.bag` and `<seq>_gt.bag` in `mvsec-ori/<split>/<seq>/`. Use `train` for `outdoor_day2` and `test` for `outdoor_day1` and `outdoor_night1` through `outdoor_night3`.
+
+```bash
+conda run -n hyper-red-ncal python -m tools.preprocess.classification.ncaltech101
+python -m tools.preprocess.segmentation.ddd17
+python -m tools.preprocess.segmentation.dsec
+python -m tools.preprocess.depth.dsec
+python -m tools.preprocess.depth.mvsec
+```
+
 ### 3. Pretraining
 
 Train on four GPUs with the prepared image–event pairs in `data/pretrain-processed/`.
