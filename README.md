@@ -19,5 +19,5 @@
 Ev-DTAD is a novel event-based object detection framework that combines compact temporal event encoding with temporal-relational feature reasoning. Our approach introduces HTA-RGB, a hierarchical temporal aggregation representation, and FHTF, a frequency-aware hypergraph temporal fusion module, to jointly capture intra-/inter-window event dynamics and high-order feature dependencies.
 
 <p align="center">
-  <img src="assets/mAPvsruntime.png" alt="Illustration of performance" width="85%">
+  <img src="assets/radar.png" alt="Illustration of performance" width="85%">
 </p>
