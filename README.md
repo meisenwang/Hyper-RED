@@ -4,7 +4,6 @@
     <a>Meisen Wang</a><sup>1</sup>&nbsp;&nbsp;
     <a>Zhiqiang Tian</a><sup>1</sup>&nbsp;&nbsp;
     <a>Wei Bao</a><sup>2</sup>&nbsp;&nbsp;
-    <!-- <a>MaYuanxiao</a><sup>3</sup>&nbsp;&nbsp; -->
     <a>Chengjie Wang</a><sup>3</sup>&nbsp;&nbsp;
     <a>Shaoyi Du</a><sup>1</sup>&nbsp;&nbsp;
     <a>Siqi Li</a><sup>2</sup>
@@ -12,7 +11,6 @@
     <sub><em>
       <sup>1</sup>Xi'an Jiaotong University&nbsp;&nbsp;&nbsp;
       <sup>2</sup>Tsinghua University&nbsp;&nbsp;&nbsp;
-      <!-- <sup>3</sup>China Mobile System Integration&nbsp;&nbsp;&nbsp; -->
       <sup>3</sup>Inner Mongolia Agricultural University
     </em></sub>
   </p>
@@ -21,8 +19,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/AAAI%202027-Paper-blueviolet" alt="AAAI 2027 Paper (coming soon)" title="AAAI paper link coming soon">
   <a href="https://arxiv.org/pdf/2609.16811"><img src="https://img.shields.io/badge/Preprint-PDF-blue" alt="Preprint PDF"></a>
-  <img src="https://img.shields.io/badge/Weights-Google%20Drive-yellow" alt="Model Weights">
+  <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-yellow" alt="Model Weights">
   <a href="mailto:3125158005@stu.xjtu.edu.cn"><img src="https://img.shields.io/badge/Contact-Email-green" alt="Contact Email"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-orange" alt="Apache 2.0 License"></a>
 </p>
 
 ## 🔥 News
@@ -367,3 +366,7 @@ If this project is useful for your research, please cite:
   year={2026}
 }
 ```
+
+## 📄 License
+
+This project is released under the Apache 2.0 License. Third-party components and pretrained weights (e.g., DINOv3, EoMT, Depth-Anything-V2, and SEA-RAFT) remain subject to their respective licenses.
