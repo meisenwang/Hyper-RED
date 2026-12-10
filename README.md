@@ -19,15 +19,17 @@
 <p align="center">
   <img src="https://img.shields.io/badge/AAAI%202027-Paper-blueviolet" alt="AAAI 2027 Paper (coming soon)" title="AAAI paper link coming soon">
   <a href="https://arxiv.org/pdf/2609.16811"><img src="https://img.shields.io/badge/Preprint-PDF-blue" alt="Preprint PDF"></a>
-  <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-yellow" alt="Model Weights">
+  <a href="https://huggingface.co/mswang967/Hyper-RED/tree/main"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-yellow" alt="Model Weights"></a>
   <a href="mailto:3125158005@stu.xjtu.edu.cn"><img src="https://img.shields.io/badge/Contact-Email-green" alt="Contact Email"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-orange" alt="Apache 2.0 License"></a>
 </p>
 
 ## 🔥 News
-[2026.12.1] Our paper has been accepted to AAAI 2027!
+[2026.12.1] 🎉 Our paper has been accepted to AAAI 2027!
 
-[2026.12.2] Release the code.
+[2026.12.2] 💻 The official implementation of **Hyper-RED** is now available in this repository. 
+
+[2026.12.10] 🤗 The pretrained **Hyper-RED** model weights are now available on [Hugging Face](https://huggingface.co/mswang967/Hyper-RED/tree/main).
 
 ## 🔍 Overview
 Hyper-RED is a scalable image-to-event pre-training framework that bridges the image–event modality gap via semantic hypergraph distillation from frozen DINOv3 teachers. By aligning high-order intra- and cross-modal token relations rather than rigid one-to-one correspondences, Hyper-RED scales from ViT-S to ViT-L, and achieves state-of-the-art overall performance across object recognition, semantic segmentation, and monocular depth estimation.
