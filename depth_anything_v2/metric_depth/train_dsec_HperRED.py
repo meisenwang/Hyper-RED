@@ -23,7 +23,7 @@ for path in (THIS_DIR, REPO_ROOT):
         sys.path.insert(0, str(path))
 
 from dataset.dsec import DSECDepth
-from HperRED.paths import DOWNSTREAM_DATA_ROOT
+from HperRED.paths import DOWNSTREAM_DATA_ROOT, OUTPUT_ROOT, VFM_BEST_ROOT, default_checkpoint
 from HperRED.models import load_event_encoder_weight
 from HperRED.models.build_depther_dav2 import (
     DepthCalibrationWrapper,
@@ -110,11 +110,21 @@ def parse_args(argv=None):
         type=float,
         help="Normalize metric-depth auxiliary losses before weighting so small weights are comparable to SiLog.",
     )
+    parser.add_argument(
+        "--sample-wise-aux-loss",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Compute RMSE and L1 per frame before averaging across the batch.",
+    )
     parser.add_argument("--min-depth", default=0.1, type=float)
     parser.add_argument("--max-depth", default=80.0, type=float)
     parser.add_argument("--disparity-scale", default=1.0 / 256.0, type=float)
     parser.add_argument("--width", default=640, type=int)
     parser.add_argument("--height", default=480, type=int)
+    parser.add_argument(
+        "--random-horizontal-flip-prob", default=0.0, type=float,
+        help="Training-only probability of flipping the event image and depth together.",
+    )
     parser.add_argument("--num-workers", default=4, type=int)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--seed", default=0, type=int)
@@ -178,16 +188,21 @@ def parse_args(argv=None):
     if selected.arch == "vits16":
         parser.set_defaults(continuation_epoch=120)
     if selected.arch == "vitl16":
+        encoder = Path("pretraining/vitl16_rerun_20261202/checkpoints/vitl16_Event_Encoder_EP13.pth")
         parser.set_defaults(
-            experiment_id="vitl16_full_rectified",
-            epochs=60, batch_size=4, encoder_lr=1.6e-6, decoder_lr=1e-5,
+            experiment_id="vitl16_full_rectified_rmse020",
+            event_weight=str(default_checkpoint(VFM_BEST_ROOT / encoder, OUTPUT_ROOT / encoder)),
+            epochs=60, batch_size=4, encoder_lr=1.6e-6, decoder_lr=2e-5,
             weight_decay=8e-4, scheduler_gamma=0.985, scheduler_epoch=1,
-            rmse_loss_weight=0.1, l1_loss_weight=0.05, seed=45, amp=True,
+            rmse_loss_weight=0.20, l1_loss_weight=0.05, seed=45, amp=True,
+            sample_wise_aux_loss=True, random_horizontal_flip_prob=0.50,
             early_stop_patience=None, quick_eval_interval=400, quick_eval_max_samples=1024,
             quick_eval_sampling="uniform", quick_eval_full_trigger_rmse=None, auto_resume=False, continuation_epoch=7,
             predecessor_boundary=[3, 2800],
         )
     args = parser.parse_args(argv)
+    if not 0.0 <= args.random_horizontal_flip_prob <= 1.0:
+        parser.error("--random-horizontal-flip-prob must be between 0 and 1")
     large = args.arch == "vitl16"
     if args.continuation_patience is None:
         args.continuation_patience = 10 if args.early_stop_patience is None else args.early_stop_patience
@@ -311,6 +326,7 @@ def build_loaders(args):
         size=size,
         disparity_scale=args.disparity_scale,
         event_root=args.event_root,
+        random_horizontal_flip_prob=args.random_horizontal_flip_prob,
     )
     testset = DSECDepth(args.test_file, "test", size=size, disparity_scale=args.disparity_scale,
                         event_root=args.event_root)
@@ -637,7 +653,9 @@ def train(args):
             with autocast_context(device, args):
                 pred = model(image)
             pred = pred.float().clamp(min=1e-6)
-            loss, loss_parts = compute_depth_loss(pred, depth, mask, criterion, args)
+            loss, loss_parts = compute_depth_loss(
+                pred, depth, mask, criterion, args, sample_wise=args.sample_wise_aux_loss
+            )
             step_loss = loss / args.grad_accum_steps
             if scaler.is_enabled():
                 scaler.scale(step_loss).backward()

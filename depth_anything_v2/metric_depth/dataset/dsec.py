@@ -20,11 +20,13 @@ class DSECDepth(Dataset):
         disparity_scale=1.0 / 256.0,
         q_key="cams_03",
         event_root=None,
+        random_horizontal_flip_prob=0.0,
     ):
         self.mode = mode
         self.size = size
         self.disparity_scale = float(disparity_scale)
         self.q_key = q_key
+        self.random_horizontal_flip_prob = float(random_horizontal_flip_prob)
         self._depth_params = {}
 
         self.filelist = read_two_column_splits(filelist_paths, event_root=event_root)
@@ -85,6 +87,11 @@ class DSECDepth(Dataset):
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB) / 255.0
 
         depth = self._disparity_to_depth(disparity_path)
+        if self.mode == "train" and self.random_horizontal_flip_prob > 0:
+            if np.random.random() < self.random_horizontal_flip_prob:
+                image = np.ascontiguousarray(image[:, ::-1])
+                depth = np.ascontiguousarray(depth[:, ::-1])
+
         sample = self.transform({"image": image, "depth": depth})
         sample["image"] = torch.from_numpy(sample["image"])
         sample["depth"] = torch.from_numpy(sample["depth"])
