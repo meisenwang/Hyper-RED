@@ -25,9 +25,9 @@
 </p>
 
 ## 🔥 News
-[2026.12.1] 🎉 Our paper has been accepted to AAAI 2027!
+[2026.12.1]  🎉 Our paper has been accepted to AAAI 2027!
 
-[2026.12.2] 💻 The official implementation of **Hyper-RED** is now available in this repository. 
+[2026.12.2]  💻 The official implementation of **Hyper-RED** is now available in this repository. 
 
 [2026.12.10] 🤗 The pretrained **Hyper-RED** model weights are now available on [Hugging Face](https://huggingface.co/mswang967/Hyper-RED/tree/main).
 
