@@ -361,11 +361,12 @@ Thanks to [ScaleEvent](https://github.com/zhiwen-xdu/ScaleEvent/tree/main), [Ev-
 If this project is useful for your research, please cite:
 
 ```bibtex
-@article{wang2026hyper,
-  title={Hyper-RED: Scalable Event Pre-training via Semantic Hypergraph Distillation},
-  author={Wang, Meisen and Tian, Zhiqiang and Bao, Wei and Wang, Chengjie and Du, Shaoyi and Li, Siqi},
-  journal={arXiv preprint arXiv:2609.16811},
-  year={2026}
+@inproceedings{wang2027hyper,
+  title     = {{Hyper-RED}: Scalable Event Pre-training via Semantic Hypergraph Distillation},
+  author    = {Wang, Meisen and Tian, Zhiqiang and Bao, Wei and
+               Wang, Chengjie and Du, Shaoyi and Li, Siqi},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
 }
 ```
 
